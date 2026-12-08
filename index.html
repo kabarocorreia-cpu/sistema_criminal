@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registo Criminal - Ministério da Justiça</title>
+    <meta name="description" content="Plataforma Integrada de Gestão de Cadastro Penal, Emissão e Autenticação de Certidões de Registo Criminal.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Top Security & Status Bar -->
+    <div class="top-security-bar">
+        <div class="security-badge">
+            <span class="dot"></span>
+            REPÚBLICA DA GUINÉ-BISSAU • MINISTÉRIO DA JUSTIÇA E DOS DIREITOS HUMANOS
+        </div>
+        <div class="mono" style="font-size: 0.75rem;">
+            SISTEMA INTEGRADO DE REGISTO CRIMINAL V2.6 | BISSAU
+        </div>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="app.toggleSidebar(false)"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation (Menu Lateral Moderno) -->
+        <aside class="sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="coat-of-arms" id="sidebarEmblemContainer" title="Emblema Oficial da República da Guiné-Bissau">
+                        <svg viewBox="0 0 100 100" width="30" height="30" style="display:block;">
+                            <circle cx="50" cy="50" r="46" fill="#ce1126" stroke="#fcd116" stroke-width="2.5"/>
+                            <path d="M 50 8 A 42 42 0 0 1 92 50 L 50 50 Z" fill="#fcd116"/>
+                            <path d="M 92 50 A 42 42 0 0 1 50 92 L 50 50 Z" fill="#009e49"/>
+                            <polygon points="50,23 55,38 71,38 58,48 63,63 50,53 37,63 42,48 29,38 45,38" fill="#0f172a" stroke="#fcd116" stroke-width="0.8"/>
+                        </svg>
+                    </div>
+                    <div class="sidebar-brand-text">
+                        <h2>REGISTO CRIMINAL</h2>
+                        <p>REPÚBLICA DA GUINÉ-BISSAU</p>
+                    </div>
+                </div>
+                <button class="sidebar-close-btn" onclick="app.toggleSidebar(false)" aria-label="Fechar Menu">✕</button>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="sidebar-section-title">
+                    <span>📌 Módulos Principais</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="tab-btn active" data-tab="citizens" onclick="app.switchTab('citizens')">
+                        <span class="tab-icon">👥</span>
+                        <span class="tab-label">Cidadãos & Fichas</span>
+                    </button>
+                    <button class="tab-btn role-judicial-only" data-tab="records" onclick="app.switchTab('records')">
+                        <span class="tab-icon">⚖️</span>
+                        <span class="tab-label">Condenações</span>
+                    </button>
+                    <button class="tab-btn" data-tab="cert-requests" onclick="app.switchTab('cert-requests')">
+                        <span class="tab-icon">📋</span>
+                        <span class="tab-label">Pedidos Pendentes</span>
+                    </button>
+                    <button class="tab-btn" data-tab="issued-certs" onclick="app.switchTab('issued-certs')">
+                        <span class="tab-icon">📜</span>
+                        <span class="tab-label">Certidões Emitidas</span>
+                    </button>
+                    <button class="tab-btn" data-tab="verify-cert" onclick="app.switchTab('verify-cert')">
+                        <span class="tab-icon">🔍</span>
+                        <span class="tab-label">Autenticar Certidão</span>
+                    </button>
+                </nav>
+
+                <div class="sidebar-section-title role-admin-only" style="margin-top:16px;">
+                    <span>⚙️ Gestão & Auditoria</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="tab-btn role-admin-only" data-tab="audit" onclick="app.switchTab('audit')">
+                        <span class="tab-icon">📊</span>
+                        <span class="tab-label">Auditoria do Sistema</span>
+                    </button>
+                    <button class="tab-btn role-admin-only" data-tab="director" onclick="app.switchTab('director')">
+                        <span class="tab-icon">👔</span>
+                        <span class="tab-label">Cadastro do Diretor</span>
+                    </button>
+                    <button class="tab-btn role-admin-only" data-tab="users" onclick="app.switchTab('users')">
+                        <span class="tab-icon">⚙️</span>
+                        <span class="tab-label">Gestão de Acessos</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="status-row">
+                    <span class="dot"></span>
+                    <span>Sistema Operacional</span>
+                </div>
+                <div style="font-size:0.7rem; color:#94a3b8; font-family:'JetBrains Mono', monospace;">
+                    v2.6 • MJDH Bissau
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper with Header & Views -->
+        <div class="main-wrapper">
+            <header class="app-header">
+                <div class="header-container">
+                    <div class="header-left">
+                        <button class="sidebar-toggle-btn" id="sidebarToggleBtn" onclick="app.toggleSidebar()" aria-label="Abrir Menu Lateral">
+                            ☰
+                        </button>
+                        <div id="mainHeaderEmblemContainer" class="main-header-emblem" title="Emblema Oficial da República da Guiné-Bissau">
+                            <svg viewBox="0 0 100 100" width="38" height="38" style="display:block;">
+                                <defs>
+                                    <linearGradient id="gbGoldGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                        <stop offset="100%" stop-color="#b45309"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="50" cy="50" r="46" fill="#ce1126" stroke="url(#gbGoldGradHeader)" stroke-width="2.5"/>
+                                <path d="M 50 8 A 42 42 0 0 1 92 50 L 50 50 Z" fill="#fcd116"/>
+                                <path d="M 92 50 A 42 42 0 0 1 50 92 L 50 50 Z" fill="#009e49"/>
+                                <polygon points="50,23 55,38 71,38 58,48 63,63 50,53 37,63 42,48 29,38 45,38" fill="#0f172a" stroke="#fcd116" stroke-width="0.8"/>
+                                <path d="M 38 80 Q 50 73 62 80 Q 50 89 38 80 Z" fill="url(#gbGoldGradHeader)"/>
+                                <circle cx="50" cy="50" r="46.5" fill="none" stroke="#fcd116" stroke-width="1.5" stroke-dasharray="2,2"/>
+                            </svg>
+                        </div>
+                        <div class="brand-text">
+                            <h1>SISTEMA NACIONAL DE REGISTO CRIMINAL</h1>
+                            <p>DIREÇÃO-GERAL DA IDENTIFICAÇÃO CIVIL, REGISTOS E NOTARIADO - GUINÉ-BISSAU</p>
+                        </div>
+                    </div>
+
+                    <!-- User Profile & Authentication Pill (Light Theme) -->
+                    <div id="authHeaderContainer" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                        <div id="userProfileBadge" style="display:flex; align-items:center; gap:12px; background:#ffffff; border:1.5px solid var(--border-gold); padding:6px 14px; border-radius:50px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                            <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&h=200&q=80" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1.5px solid var(--gold-light);" alt="Utilizador" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 40 40\'><circle cx=\'20\' cy=\'20\' r=\'20\' fill=\'%23d97706\'/><text x=\'50%25\' y=\'55%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23ffffff\' font-family=\'sans-serif\' font-size=\'15\' font-weight=\'bold\'>MO</text></svg>';">
+                            <div>
+                                <div id="headerUserName" style="font-weight:600; font-size:0.85rem; color:#0f172a;">Dra. Maria Odete Semedo</div>
+                                <div style="display:flex; align-items:center; gap:4px;">
+                                    <span style="font-size:0.7rem; color:var(--gold-light); font-weight:600;">Perfil:</span>
+                                    <select id="headerRoleSelect" onchange="app.switchUserRole(this.value)" style="font-size:0.75rem; color:var(--gold-light); background:transparent; border:none; outline:none; cursor:pointer; font-weight:bold;">
+                                        <option value="admin">👑 Administrador (Acesso Total)</option>
+                                        <option value="judicial">⚖️ Operador Judicial / Tribunal</option>
+                                        <option value="operator_requests">📋 Operador de Atendimento</option>
+                                        <option value="operator_printing">🖨️ Operador de Impressão</option>
+                                        <option value="police">👮 Polícia / Segurança</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary" onclick="app.logout()" style="font-size:0.75rem; padding:4px 10px; border-radius:30px; margin-left:6px;">
+                                🚪 Sair
+                            </button>
+                        </div>
+
+                        <button id="headerLoginBtn" class="btn btn-primary" onclick="app.openLoginModal()" style="display:none;">
+                            🔑 Iniciar Sessão
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Body Container -->
+            <div class="layout-container">
+                
+                <!-- Summary Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <h3 id="statTotalCitizens">0</h3>
+                            <p>Cidadãos Registados</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color:var(--danger);">⚠️</div>
+                        <div class="stat-info">
+                            <h3 id="statActiveRecords">0</h3>
+                            <p>Condenações Ativas</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color:var(--success);">✓</div>
+                        <div class="stat-info">
+                            <h3 id="statCleanRecords">0</h3>
+                            <p>Fichas Limpas (Nada Consta)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="color:var(--gold-light);">📜</div>
+                        <div class="stat-info">
+                            <h3 id="statIssuedCerts">0</h3>
+                            <p>Certidões Emitidas</p>
+                        </div>
+                    </div>
+                </div>
+
+        <!-- VIEW 1: Cadastro de Cidadãos & Pesquisa -->
+        <section id="view-citizens" class="view-content active">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>🔍 Pesquisa & Gestão de Registo Criminal</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Consulte fichas biográficas e crie novos registos de identificação civil.</p>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchCitizensInput" placeholder="Pesquisar por Nome, NIF/BI ou Naturalidade...">
+                        </div>
+                        <button class="btn btn-primary role-requests-only" onclick="app.switchTab('add-citizen')">
+                            👤 + Cadastrar Cidadão
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Nome do Cidadão</th>
+                                <th>BI / NIF</th>
+                                <th>Data Nasc.</th>
+                                <th>Nacionalidade / Origem</th>
+                                <th style="text-align:right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="citizensTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1.5: Novo Cadastro de Dados Pessoais do Cidadão -->
+        <section id="view-add-citizen" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2>👤 Cadastro de Dados Pessoais do Cidadão</h2>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">
+                        Registo inicial de identificação civil para integração na base de dados do Registo Criminal.
+                    </p>
+                </div>
+
+                <form id="newCitizenForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="citName">Nome Completo *</label>
+                            <input type="text" id="citName" name="name" placeholder="Ex: Francisco Xavier de Oliveira" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citNif">NIF / Nº de Bilhete de Identidade (BI) *</label>
+                            <input type="text" id="citNif" name="nif" placeholder="Ex: 009283741LA099" required style="font-family:'JetBrains Mono', monospace;">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citDob">Data de Nascimento *</label>
+                            <input type="date" id="citDob" name="dob" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citGender">Gênero *</label>
+                            <select id="citGender" name="gender" required>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citMarital">Estado Civil *</label>
+                            <select id="citMarital" name="maritalStatus" required>
+                                <option value="Solteiro(a)">Solteiro(a)</option>
+                                <option value="Casado(a)">Casado(a)</option>
+                                <option value="Divorciado(a)">Divorciado(a)</option>
+                                <option value="Viúvo(a)">Viúvo(a)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citFather">Nome do Pai *</label>
+                            <input type="text" id="citFather" name="fatherName" placeholder="Ex: João de Oliveira" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citMother">Nome da Mãe *</label>
+                            <input type="text" id="citMother" name="motherName" placeholder="Ex: Maria Francisca Xavier" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citNationality">Nacionalidade *</label>
+                            <input type="text" id="citNationality" name="nationality" value="Guineense" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="citBirthPlace">Naturalidade (Região/Setor) *</label>
+                            <input type="text" id="citBirthPlace" name="birthPlace" placeholder="Ex: Bissau, Bafatá, Gabú, Cacheu..." required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="citAddress">Endereço de Residência *</label>
+                            <input type="text" id="citAddress" name="address" placeholder="Ex: Bairro de Sintra, Casa Nº 45, Bissau" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="reset" class="btn btn-secondary">Limpar</button>
+                        <button type="submit" class="btn btn-primary">💾 Salvar Cadastro Pessoal</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Registo e Gestão de Condenações Penais -->
+        <section id="view-records" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>⚖️ Registo Geral de Condenações Penais</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">
+                            Lista consolidada de decisões condenatórias judiciais e controlo de cumprimento de penas.
+                        </p>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                        <div class="search-box" style="max-width:320px;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchRecordsInput" placeholder="Pesquisar por Processo, Cidadão, Crime, Tribunal...">
+                        </div>
+                        <button class="btn btn-primary role-judicial-only" onclick="app.openNewRecordForm()">
+                            ⚖️ + Nova Condenação
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Nº Processo</th>
+                                <th>Cidadão / Arguido</th>
+                                <th>Tribunal Emissor</th>
+                                <th>Crime / Categoria</th>
+                                <th>Sentença / Extinção</th>
+                                <th>Pena Aplicada</th>
+                                <th>Estado</th>
+                                <th style="text-align:right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2.1: Lançar Nova Condenação Criminal (Judicial) -->
+        <section id="view-add-record" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <h2>⚖️ Lançamento de Nova Condenação Penal</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">
+                            Registo oficial de decisão transitada em julgado emitido pelos Tribunais de Comarca / Provinciais.
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="app.switchTab('records')">
+                        ← Voltar às Condenações
+                    </button>
+                </div>
+
+                <form id="newRecordForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="recCitizenSelect">Cidadão Arguido / Condenado *</label>
+                            <select id="recCitizenSelect" name="citizenNif" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="processNumber">Nº do Processo Judicial *</label>
+                            <input type="text" id="processNumber" name="processNumber" placeholder="Ex: Proc. 1420/26.8T9LUA" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="court">Tribunal Emissor *</label>
+                            <input type="text" id="court" name="court" placeholder="Ex: Tribunal Comarca de Luanda" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="crimeType">Tipologia do Crime *</label>
+                            <input type="text" id="crimeType" name="crimeType" placeholder="Ex: Burla Qualificada / Condução Perigosa" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="category">Categoria do Crime *</label>
+                            <select id="category" name="category" required>
+                                <option value="Crimes Económicos">Crimes Económicos e Financeiros</option>
+                                <option value="Crimes Rodoviários">Crimes Rodoviários</option>
+                                <option value="Crimes Contra as Pessoas">Crimes Contra as Pessoas</option>
+                                <option value="Crimes Contra a Fé Pública">Crimes Contra a Fé Pública</option>
+                                <option value="Crimes Contra o Património">Crimes Contra o Património</option>
+                                <option value="Outros">Outros Delitos Penais</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sentenceDate">Data da Sentença *</label>
+                            <input type="date" id="sentenceDate" name="sentenceDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="extinctionDate">Data de Extinção da Pena (Extinção Automática)</label>
+                            <input type="date" id="extinctionDate" name="extinctionDate" title="Ao atingir ou ultrapassar esta data, a pena é extinta automaticamente pelo sistema.">
+                            <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:4px;">
+                                ⚡ A pena será extinta e o registo reabilitado automaticamente na verificação desta data.
+                            </small>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="penalty">Pena Aplicada & Medidas Acessórias *</label>
+                            <input type="text" id="penalty" name="penalty" placeholder="Ex: 2 anos de prisão suspensa ou Multa de 150 dias" required>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="notes">Observações Judiciais / Detalhes de Cumprimento</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="Informações adicionais sobre suspensão, caução, ou início de cumprimento..."></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="reset" class="btn btn-secondary">Limpar Formulário</button>
+                        <button type="submit" class="btn btn-primary">⚖️ Registar Condenação Penal</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Registo de Novo Pedido de Certidão -->
+        <section id="view-issue-cert" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2>📄 Novo Pedido de Certidão de Registo Criminal</h2>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">
+                        Registo do requerimento do cidadão/entidade e entrada na fila de instrução e emissão.
+                    </p>
+                </div>
+
+                <form id="issueCertForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="certCitizenSelect">Seleção do Cidadão Solicitante *</label>
+                            <select id="certCitizenSelect" name="citizenNif" required onchange="app.updateCitizenPreviewCard(this.value)">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div id="citizenPreviewCard" class="form-group full-width" style="margin-top:4px; display:none;"></div>
+
+                        <div class="form-group">
+                            <label for="purpose">Finalidade Declarada para a Certidão *</label>
+                            <select id="purpose" name="purpose" required>
+                                <option value="Fins de Emprego (Sector Privado)">Fins de Emprego (Sector Privado)</option>
+                                <option value="Fins de Emprego (Função Pública)">Fins de Emprego (Função Pública)</option>
+                                <option value="Pedido de Visto / Viagem ao Estrangeiro">Pedido de Visto / Viagem ao Estrangeiro</option>
+                                <option value="Licença de Porte de Arma de Fogo">Licença de Porte de Arma de Fogo</option>
+                                <option value="Processo de Adoção">Processo de Adoção</option>
+                                <option value="Outros Fins Legais">Outros Fins Legais</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="requestedBy">Requerente / Solicitante *</label>
+                            <select id="requestedBy" name="requestedBy" required>
+                                <option value="Próprio Titular">Próprio Titular</option>
+                                <option value="Procurador / Mandatário">Procurador / Mandatário (com Procuração)</option>
+                                <option value="Procurador da República / Ministério Público">Procurador da República / Ministério Público</option>
+                                <option value="Advogado Representante">Advogado Representante</option>
+                                <option value="Entidade Empregadora">Entidade Empregadora</option>
+                                <option value="Tribunal / Magistratura">Tribunal / Magistratura Judicial</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="requestNotes">Observações do Guiché (Opcional)</label>
+                            <input type="text" id="requestNotes" name="notes" placeholder="Ex: Documentos conferidos no balcão de atendimento.">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reqPaymentReceipt">Nº do Talão de Pagamento (Opcional no pedido presencial)</label>
+                            <input type="text" id="reqPaymentReceipt" name="paymentReceipt" placeholder="Ex: TAL-2026-8849" style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label for="reqFormNumber">Nº do Impresso Físico (Opcional no pedido presencial)</label>
+                            <input type="text" id="reqFormNumber" name="formNumber" placeholder="Ex: IMP-092841" style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end;">
+                        <button type="submit" class="btn btn-primary">📋 Registar Pedido & Enviar para Fila de Emissão</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3.1: Fila de Pedidos Pendentes para Emissão -->
+        <section id="view-cert-requests" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>📋 Pedidos de Certidão Pendentes (Fila de Instrução & Emissão)</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Acompanhe e execute os requerimentos de certidão que aguardam validação e emissão digital.</p>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                        <div class="search-box" style="max-width:300px;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="searchCertRequestsInput" placeholder="Pesquisar por Pedido ID, Nome ou BI...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Nº do Pedido</th>
+                                <th>Cidadão Requerente</th>
+                                <th>Finalidade Declarada</th>
+                                <th>Data do Pedido</th>
+                                <th>Requerente</th>
+                                <th>Estado do Pedido</th>
+                                <th style="text-align:right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="certRequestsTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3.5: Histórico de Certidões Emitidas -->
+        <section id="view-issued-certs" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>📜 Registo Central de Certidões Emitidas</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Histórico de todos os certificados de registo criminal gerados, validade e reimpressão oficial.</p>
+                    </div>
+                    <div class="search-box" style="max-width:340px;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchCertsInput" placeholder="Pesquisar por Código, Nome ou BI...">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Código de Autenticidade</th>
+                                <th>Titular / Documento</th>
+                                <th>Talão / Impresso</th>
+                                <th>Finalidade Declarada</th>
+                                <th>Data de Emissão</th>
+                                <th>Validade</th>
+                                <th>Situação Penal</th>
+                                <th style="text-align:right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="issuedCertsTableBody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: Autenticação de Certidão -->
+        <section id="view-verify-cert" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2>🔍 Autenticação e Verificação de Certidão Digital</h2>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">
+                        Verifique a veracidade de qualquer certidão emitida inserindo o Código de Autenticidade único.
+                    </p>
+                </div>
+
+                <form id="verifyCertForm" style="display:flex; gap:12px; max-width:600px;">
+                    <div class="search-box">
+                        <span class="search-icon">🔑</span>
+                        <input type="text" id="verifyCodeInput" placeholder="Ex: RC-2026-9841-A9F2" required style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Validar Código</button>
+                </form>
+
+                <div id="verifyResultContainer">
+                    <!-- Dynamic verification result card -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: Logs de Auditoria -->
+        <section id="view-audit" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <h2>📊 Registo Central de Auditoria & Acessos</h2>
+                    <p style="font-size:0.85rem; color:var(--text-muted);">
+                        Rastreabilidade em tempo real de todas as consultas, emissões e alterações realizadas no sistema.
+                    </p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Data & Hora</th>
+                                <th>Perfil</th>
+                                <th>Ação Realizada</th>
+                                <th>NIF Alvo</th>
+                                <th>Detalhes da Operação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 6: Gestão de Utilizadores e Níveis de Acesso (Admin Only) -->
+        <section id="view-users" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>⚙️ Gestão de Utilizadores & Atribuição de Perfis</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">Criação de contas de operador, atribuição de privilégios de acesso e gestão de credenciais.</p>
+                    </div>
+                    <div class="search-box" style="max-width:320px;">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchUsersInput" placeholder="Pesquisar utilizador por Nome ou Username...">
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 380px; gap:24px;">
+                    <div>
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Utilizador / Operador</th>
+                                        <th>Username</th>
+                                        <th>Perfil / Privilégio</th>
+                                        <th>Departamento</th>
+                                        <th style="text-align:right;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Matriz Informativa de Perfis -->
+                        <div style="margin-top:24px; background:#f8fafc; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:16px;">
+                            <h4 style="color:var(--gold-light); margin-bottom:12px; font-size:0.9rem; display:flex; align-items:center; gap:8px;">
+                                📋 Matriz Oficial de Privilégios & Competências por Perfil
+                            </h4>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; font-size:0.8rem; color:var(--text-muted);">
+                                <div style="background:rgba(239,68,68,0.08); padding:10px; border-radius:var(--radius-sm); border:1px solid rgba(239,68,68,0.2);">
+                                    <strong style="color:#ef4444;">👑 Administrador de Sistema:</strong><br>
+                                    Acesso total, gestão de utilizadores (`⚙️`), auditoria (`📊`) e edição integral de condenações/certidões.
+                                </div>
+                                <div style="background:rgba(59,130,246,0.08); padding:10px; border-radius:var(--radius-sm); border:1px solid rgba(59,130,246,0.2);">
+                                    <strong style="color:#3b82f6;">📝 Op. Atendimento e Instrução:</strong><br>
+                                    Registo de cidadãos (`👤`) e instrução de pedidos (`📄`). Proibido processar/emitir certidões.
+                                </div>
+                                <div style="background:rgba(245,158,11,0.08); padding:10px; border-radius:var(--radius-sm); border:1px solid rgba(245,158,11,0.2);">
+                                    <strong style="color:#f59e0b;">🖨️ Op. Balcão e Impressão:</strong><br>
+                                    Processamento e emissão de certidões (`⚡`). Proibida a consulta de cidadãos, indeferimentos ou novos pedidos.
+                                </div>
+                                <div style="background:rgba(168,85,247,0.08); padding:10px; border-radius:var(--radius-sm); border:1px solid rgba(168,85,247,0.2);">
+                                    <strong style="color:#a855f7;">⚖️ Operador Judicial / Tribunal:</strong><br>
+                                    Lançamento (`⚖️`) e edição (`✏️`) de condenações, reabilitações. Totalmente vedado gerar/solicitar certidões.
+                                </div>
+                                <div style="background:rgba(16,185,129,0.08); padding:10px; border-radius:var(--radius-sm); border:1px solid rgba(16,185,129,0.2);">
+                                    <strong style="color:#10b981;">👮 Agente Policial / Segurança:</strong><br>
+                                    Consulta célere de fichas (`👁️`) no terreno e validação de autenticidade por código (`🔍`).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Novo Utilizador -->
+                    <div style="background:#ffffff; border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:20px; align-self:start; box-shadow:var(--shadow-main);">
+                        <h3 style="font-size:1.1rem; margin-bottom:16px; color:var(--gold-light);">➕ Criar Nova Conta de Operador</h3>
+                        <form id="newUserForm">
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label for="uName">Nome Completo do Operador *</label>
+                                <input type="text" id="uName" name="name" placeholder="Ex: Dra. Aissato Mane" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label for="uUsername">Username (Nome de Utilizador) *</label>
+                                <input type="text" id="uUsername" name="username" placeholder="Ex: aissato.mane" required style="font-family:'JetBrains Mono', monospace;">
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label for="uPassword">Palavra-passe *</label>
+                                <input type="password" id="uPassword" name="password" placeholder="••••••••" required>
+                            </div>
+                            <div class="form-group" style="margin-bottom:12px;">
+                                <label for="uRole">Atribuição de Perfil / Nível de Acesso *</label>
+                                <select id="uRole" name="role" required>
+                                    <option value="operator_requests">📝 Operador de Atendimento (Recebe e Executa Pedidos)</option>
+                                    <option value="operator_printing">🖨️ Operador de Balcão e Impressão (Apenas Imprime Certidões)</option>
+                                    <option value="judicial">⚖️ Operador Judicial (Tribunal)</option>
+                                    <option value="police">👮 Agente Policial (PJ / POP)</option>
+                                    <option value="admin">👑 Administrador de Sistema</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:16px;">
+                                <label for="uDept">Departamento / Tribunal / Esquadra *</label>
+                                <input type="text" id="uDept" name="department" placeholder="Ex: Tribunal Setorial de Bissau" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:100%;">💾 Criar Utilizador & Atribuir Perfil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 7: Cadastro do Diretor & Assinatura Digital -->
+        <section id="view-director" class="view-content">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <h2>👔 Cadastro do Diretor & Assinatura Digital Oficial</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted);">
+                            Gerencie a identificação do Diretor responsável e a sua Assinatura Digital que é aposta automaticamente em todas as certidões oficiais.
+                        </p>
+                    </div>
+                    <span class="badge badge-gold">🔒 Módulo Administrativo</span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 380px; gap:24px;" class="director-layout-grid">
+                    <!-- Form do Diretor -->
+                    <div style="background:#ffffff; border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:20px; box-shadow:var(--shadow-main);">
+                        <h3 style="font-size:1.1rem; margin-bottom:16px; color:var(--gold-light); display:flex; align-items:center; gap:8px;">
+                            📝 Dados de Identificação do Diretor
+                        </h3>
+                        <form id="directorForm" onsubmit="app.handleSaveDirector(event)">
+                            <div class="form-grid">
+                                <div class="form-group full-width">
+                                    <label for="dirName">Nome Completo do Diretor *</label>
+                                    <input type="text" id="dirName" name="name" required placeholder="Ex: Dr. Mamadu Aliù Djaló">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="dirTitle">Cargo / Título Oficial *</label>
+                                    <input type="text" id="dirTitle" name="title" required placeholder="Ex: O Diretor de Serviço de Estatística Judiciária e Identificação Criminal">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dirDepartment">Direção / Departamento *</label>
+                                    <input type="text" id="dirDepartment" name="department" required placeholder="Ex: Direção-Geral da Administração da Justiça">
+                                </div>
+                                <div class="form-group">
+                                    <label for="dirDecree">Despacho de Nomeação / Decreto *</label>
+                                    <input type="text" id="dirDecree" name="decree" required placeholder="Ex: Despacho N.º 48/MJDH/2024">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label for="dirCertValidityMonths">Validade Padrão Oficial das Certidões *</label>
+                                    <select id="dirCertValidityMonths" name="validityMonths" required>
+                                        <option value="1">1 Mês (30 Dias - Excecional / Curto Prazo)</option>
+                                        <option value="3" selected>3 Meses (90 Dias - Padrão Legal Oficial República da Guiné-Bissau)</option>
+                                        <option value="6">6 Meses (180 Dias - Especial / Concursos)</option>
+                                        <option value="12">12 Meses (365 Dias - Internacional / Visto / Residência)</option>
+                                    </select>
+                                    <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:4px;">
+                                        Define o prazo de validade legal pré-definido e aplicado automaticamente na emissão e validação das certidões de registo criminal.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <hr style="border:0; border-top:1px solid var(--border-color); margin:20px 0;">
+
+                            <h3 style="font-size:1.1rem; margin-bottom:12px; color:var(--gold-light); display:flex; align-items:center; gap:8px;">
+                                🏛️ Imagem / Logótipo do Cabeçalho da Certidão
+                            </h3>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">
+                                Pode carregar um ficheiro de imagem (PNG, JPG, SVG, WebP) ou introduzir um URL para substituir o brasão oficial no topo de todas as certidões.
+                            </p>
+
+                            <div class="form-group full-width" style="margin-bottom:16px;">
+                                <label>1. Carregar Ficheiro de Imagem (PNG/JPG/SVG)</label>
+                                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                                    <input type="file" id="headerEmblemFileInput" accept="image/*" style="display:none;" onchange="app.handleHeaderEmblemFile(event)">
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('headerEmblemFileInput').click()">
+                                        🖼️ Selecionar Ficheiro do Cabeçalho
+                                    </button>
+                                    <button type="button" class="btn btn-warning" onclick="app.resetHeaderEmblem()" style="font-size:0.8rem; padding:8px 12px;">
+                                        🔄 Restaurar Brasão Padrão
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group full-width" style="margin-bottom:14px;">
+                                <label for="headerEmblemUrl">2. Ou Introduzir URL da Imagem do Cabeçalho</label>
+                                <input type="url" id="headerEmblemUrl" placeholder="https://exemplo.com/novo-brasao.png" onchange="app.handleHeaderEmblemUrl(event)">
+                            </div>
+
+                            <div class="form-group full-width" style="margin-bottom:20px;">
+                                <label style="font-size:0.85rem; color:var(--text-muted);">Visualização Atual do Brasão / Imagem do Cabeçalho no Painel Principal e Certidões:</label>
+                                <div id="directorHeaderEmblemPreview" style="display:flex; align-items:center; gap:16px; background:#f8fafc; border:1.5px dashed var(--border-gold); padding:12px 18px; border-radius:var(--radius-md); max-width:440px;">
+                                    <!-- Injetado dinamicamente -->
+                                </div>
+                            </div>
+
+                            <hr style="border:0; border-top:1px solid var(--border-color); margin:20px 0;">
+
+                            <h3 style="font-size:1.1rem; margin-bottom:12px; color:var(--gold-light); display:flex; align-items:center; gap:8px;">
+                                ✍️ Assinatura Digital Oficial
+                            </h3>
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:16px;">
+                                Pode carregar um ficheiro de imagem de assinatura (PNG/JPG) ou desenhar a assinatura digitalmente no painel interativo abaixo.
+                            </p>
+
+                            <!-- Opções de Assinatura -->
+                            <div class="form-group full-width" style="margin-bottom:16px;">
+                                <label>1. Carregar Ficheiro de Assinatura Digital (PNG/JPG)</label>
+                                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                                    <input type="file" id="dirSigFileInput" accept="image/*" style="display:none;" onchange="app.handleDirectorSignatureFile(event)">
+                                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('dirSigFileInput').click()">
+                                        📷 Selecionar Ficheiro da Assinatura
+                                    </button>
+                                    <button type="button" class="btn btn-danger" onclick="app.clearDirectorSignature()" style="font-size:0.8rem; padding:8px 12px;">
+                                        🗑️ Limpar Assinatura
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Canvas de Desenho Manual -->
+                            <div class="form-group full-width" style="margin-bottom:20px;">
+                                <label>2. Ou Desenhar Assinatura Manualmente na Tela</label>
+                                <div style="background:#ffffff; border:2px dashed var(--gold-light); border-radius:8px; padding:10px; text-align:center;">
+                                    <canvas id="signatureCanvas" width="450" height="130" style="touch-action:none; cursor:crosshair; background:#fff; width:100%; max-width:450px; border:1px solid #cbd5e1; border-radius:4px;"></canvas>
+                                    <div style="display:flex; justify-content:space-between; margin-top:8px; align-items:center;">
+                                        <span style="font-size:0.75rem; color:#64748b;">Assine com o rato ou no ecrã tátil</span>
+                                        <button type="button" class="btn btn-secondary" onclick="app.clearSignatureCanvas()" style="font-size:0.75rem; padding:4px 10px;">
+                                            ✏️ Limpar Desenho
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;">
+                                💾 Guardar Cadastro do Diretor & Assinatura Digital
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Cartão de Pré-visualização da Assinatura em Certidão -->
+                    <div style="background:#ffffff; border:1.5px solid var(--border-color); border-radius:var(--radius-md); padding:20px; align-self:start; box-shadow:var(--shadow-main);">
+                        <h3 style="font-size:1.1rem; margin-bottom:16px; color:var(--gold-light); text-align:center;">
+                            👁️ Pré-visualização em Certidão
+                        </h3>
+                        
+                        <div style="background:#ffffff; color:#0f172a; padding:16px; border-radius:6px; border:1px solid #cbd5e1;" id="directorPreviewBox">
+                            <div style="display:flex; justify-content:flex-end; align-items:center;">
+                                <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+                                    <div style="font-size:0.8rem; font-weight:900; color:#000000; text-transform:uppercase; letter-spacing:0.5px;" id="previewDirTitle">
+                                        O Diretor
+                                    </div>
+                                    <div style="display:flex; justify-content:center; align-items:center; min-height:42px; margin:2px 0;" id="previewSigImageContainer">
+                                        <!-- Dynamic Signature Image / Font Preview -->
+                                    </div>
+                                    <div style="font-size:0.9rem; font-weight:900; color:#000000; font-family:'Times New Roman', serif; font-style:italic;" id="previewDirName">
+                                        Dr. Mamadu Aliù Djaló
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:16px; padding:12px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:0.82rem; color:#92400e; font-weight:500;">
+                            ℹ️ Esta assinatura será estampada automaticamente no bloco de validação final de todas as certidões (Modelo N.º 1) emitidas no sistema.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+            </div><!-- /.layout-container -->
+        </div><!-- /.main-wrapper -->
+    </div><!-- /.app-layout -->
+    <div class="modal-overlay" id="mainModalOverlay">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modalTitle">Ficha do Cidadão</h3>
+                <button class="modal-close" id="modalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL OVERLAY (SISTEMA DE AUTENTICAÇÃO) -->
+    <div class="modal-overlay" id="loginModalOverlay">
+        <div class="modal-container" style="max-width:480px; border-color:var(--gold); position:relative;">
+            <button class="modal-close" style="position:absolute; top:12px; right:12px; z-index:10;" onclick="app.closeLoginModal()">&times;</button>
+            <div class="modal-header" style="text-align:center; justify-content:center; flex-direction:column; gap:8px;">
+                <div class="coat-of-arms" style="width:60px; height:60px; font-size:2rem; margin:0 auto;">⚖️</div>
+                <h2 style="font-size:1.3rem;">SISTEMA DE REGISTO CRIMINAL</h2>
+                <p style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px;">Autenticação de Operador & Níveis de Acesso</p>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label for="loginUsername">Nome de Utilizador (Username)</label>
+                        <input type="text" id="loginUsername" name="username" placeholder="Digite o seu username..." required style="font-family:'JetBrains Mono', monospace;">
+                    </div>
+                    <div class="form-group" style="margin-bottom:20px;">
+                        <label for="loginPassword">Palavra-passe (Password)</label>
+                        <input type="password" id="loginPassword" name="password" placeholder="Digite a sua senha..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:1rem;">
+                        🔑 Iniciar Sessão Autenticada
+                    </button>
+                </form>
+
+                <hr style="border:0; border-top:1px solid var(--border-color); margin:24px 0;">
+
+                <div style="text-align:center;">
+                    <p style="font-size:0.8rem; color:var(--gold-light); font-weight:600; margin-bottom:12px;">⚡ ACESSO RÁPIDO DE DEMONSTRAÇÃO (DEMO LOGIN)</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button class="btn btn-secondary" onclick="app.quickLogin('admin')" style="font-size:0.75rem; padding:8px;" title="Dra. Maria Odete Semedo">
+                            👑 Administrador
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.quickLogin('atendimento.pedidos')" style="font-size:0.75rem; padding:8px;" title="Dra. Binta Djalo">
+                            📝 Op. Atendimento
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.quickLogin('balcao.impressao')" style="font-size:0.75rem; padding:8px;" title="Sr. Lansana Camará">
+                            🖨️ Op. Impressão
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.quickLogin('juiz.silva')" style="font-size:0.75rem; padding:8px;" title="Dr. Mamadu Lamine Djalo">
+                            ⚖️ Op. Judicial
+                        </button>
+                        <button class="btn btn-secondary" onclick="app.quickLogin('agente.santos')" style="font-size:0.75rem; padding:8px;" title="Comissário Serifo Baldé">
+                            👮 Agente Policial
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIÇÃO DE DADOS PESSOAIS DO CIDADÃO -->
+    <div class="modal-overlay" id="editCitizenModalOverlay">
+        <div class="modal-container" style="max-width:750px;">
+            <div class="modal-header">
+                <h3>✏️ Editar Dados Pessoais do Cidadão</h3>
+                <button class="modal-close" onclick="app.closeEditCitizenModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editCitizenForm">
+                    <input type="hidden" id="editCitId" name="id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="editCitName">Nome Completo *</label>
+                            <input type="text" id="editCitName" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitNif">NIF / Nº de BI *</label>
+                            <input type="text" id="editCitNif" name="nif" required style="font-family:'JetBrains Mono', monospace;">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitDob">Data de Nascimento *</label>
+                            <input type="date" id="editCitDob" name="dob" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitGender">Gênero *</label>
+                            <select id="editCitGender" name="gender" required>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitMarital">Estado Civil *</label>
+                            <select id="editCitMarital" name="maritalStatus" required>
+                                <option value="Solteiro(a)">Solteiro(a)</option>
+                                <option value="Casado(a)">Casado(a)</option>
+                                <option value="Divorciado(a)">Divorciado(a)</option>
+                                <option value="Viúvo(a)">Viúvo(a)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitFather">Nome do Pai *</label>
+                            <input type="text" id="editCitFather" name="fatherName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitMother">Nome da Mãe *</label>
+                            <input type="text" id="editCitMother" name="motherName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitNationality">Nacionalidade *</label>
+                            <input type="text" id="editCitNationality" name="nationality" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCitBirthPlace">Naturalidade *</label>
+                            <input type="text" id="editCitBirthPlace" name="birthPlace" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editCitAddress">Endereço de Residência *</label>
+                            <input type="text" id="editCitAddress" name="address" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeEditCitizenModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">💾 Guardar Alterações</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIÇÃO DE CERTIDÃO EMITIDA -->
+    <div class="modal-overlay" id="editCertModalOverlay">
+        <div class="modal-container" style="max-width:600px;">
+            <div class="modal-header">
+                <h3>✏️ Editar Dados da Certidão Emitida</h3>
+                <button class="modal-close" onclick="app.closeEditCertModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editCertForm">
+                    <input type="hidden" id="editCertCode" name="code">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="editCertCitizenName">Titular da Certidão</label>
+                            <input type="text" id="editCertCitizenName" disabled style="opacity:0.7;">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editCertPurpose">Finalidade Declarada *</label>
+                            <input type="text" id="editCertPurpose" name="purpose" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCertIssueDate">Data de Emissão *</label>
+                            <input type="date" id="editCertIssueDate" name="issueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCertExpiryDate">Data de Validade *</label>
+                            <input type="date" id="editCertExpiryDate" name="expiryDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editCertPaymentReceipt">Nº do Talão de Pagamento *</label>
+                            <input type="text" id="editCertPaymentReceipt" name="paymentReceipt" required style="font-family:'JetBrains Mono', monospace; font-weight:600; text-transform:uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label for="editCertFormNumber">Nº do Impresso Físico Oficial *</label>
+                            <input type="text" id="editCertFormNumber" name="formNumber" required style="font-family:'JetBrains Mono', monospace; font-weight:600; text-transform:uppercase;">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editCertStatus">Estado da Certidão *</label>
+                            <select id="editCertStatus" name="status" required>
+                                <option value="VÁLIDA">VÁLIDA</option>
+                                <option value="EXPIRADA">EXPIRADA</option>
+                                <option value="REVOGADA">REVOGADA</option>
+                                <option value="ANULADA">ANULADA</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeEditCertModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">💾 Atualizar Certidão</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIÇÃO E ATRIBUIÇÃO DE PERFIL DE UTILIZADOR -->
+    <div class="modal-overlay" id="editUserModalOverlay">
+        <div class="modal-container" style="max-width:550px;">
+            <div class="modal-header">
+                <h3>✏️ Editar Utilizador & Reatribuir Perfil</h3>
+                <button class="modal-close" onclick="app.closeEditUserModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId" name="id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="editUName">Nome Completo do Operador *</label>
+                            <input type="text" id="editUName" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editUUsername">Nome de Utilizador (Username) *</label>
+                            <input type="text" id="editUUsername" name="username" required style="font-family:'JetBrains Mono', monospace;">
+                        </div>
+                        <div class="form-group">
+                            <label for="editUPassword">Nova Palavra-passe (Opcional)</label>
+                            <input type="password" id="editUPassword" name="password" placeholder="Deixar em branco p/ manter">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editURole">Atribuição de Perfil / Nível de Acesso *</label>
+                            <select id="editURole" name="role" required>
+                                <option value="admin">👑 Administrador de Sistema (Acesso Total)</option>
+                                <option value="operator_requests">📝 Operador de Atendimento e Instrução de Pedidos</option>
+                                <option value="operator_printing">🖨️ Operador de Balcão e Impressão de Certidões</option>
+                                <option value="judicial">⚖️ Operador Judicial / Tribunal (Cadastro & Condenações)</option>
+                                <option value="police">👮 Agente Policial / Segurança (Consultas de Terreno)</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editUDept">Departamento / Tribunal / Esquadra *</label>
+                            <input type="text" id="editUDept" name="department" required>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeEditUserModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">💾 Salvar Perfil & Permissões</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDIÇÃO DE PEDIDO DE CERTIDÃO PENDENTE -->
+    <div class="modal-overlay" id="editCertRequestModalOverlay">
+        <div class="modal-container" style="max-width:650px;">
+            <div class="modal-header">
+                <h3>✏️ Editar Pedido de Certidão Pendente</h3>
+                <button class="modal-close" onclick="app.closeEditCertRequestModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editCertRequestForm">
+                    <input type="hidden" id="editReqId" name="requestId">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="editReqCitizenSelect">Cidadão Titular do Requerimento *</label>
+                            <select id="editReqCitizenSelect" name="citizenNif" required>
+                                <!-- Injected dynamically via JS -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editReqPurpose">Finalidade Declarada *</label>
+                            <select id="editReqPurpose" name="purpose" required>
+                                <option value="Fins de Emprego (Sector Privado)">Fins de Emprego (Sector Privado)</option>
+                                <option value="Fins de Emprego (Função Pública)">Fins de Emprego (Função Pública)</option>
+                                <option value="Pedido de Visto / Viagem ao Estrangeiro">Pedido de Visto / Viagem ao Estrangeiro</option>
+                                <option value="Licença de Porte de Arma de Fogo">Licença de Porte de Arma de Fogo</option>
+                                <option value="Processo de Adoção">Processo de Adoção</option>
+                                <option value="Candidatura a Concurso Público">Candidatura a Concurso Público</option>
+                                <option value="Renovação de Carta de Condução Profissional">Renovação de Carta de Condução Profissional</option>
+                                <option value="Outros Fins Legais">Outros Fins Legais</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editReqRequestedBy">Requerente / Solicitante *</label>
+                            <select id="editReqRequestedBy" name="requestedBy" required>
+                                <option value="Próprio Titular">Próprio Titular</option>
+                                <option value="Procurador / Mandatário">Procurador / Mandatário (com Procuração)</option>
+                                <option value="Procurador da República / Ministério Público">Procurador da República / Ministério Público</option>
+                                <option value="Advogado Representante">Advogado Representante</option>
+                                <option value="Entidade Empregadora">Entidade Empregadora</option>
+                                <option value="Tribunal / Magistratura">Tribunal / Magistratura Judicial</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editReqPaymentReceipt">Nº do Talão de Pagamento (Opcional / Adiantado)</label>
+                            <input type="text" id="editReqPaymentReceipt" name="paymentReceipt" placeholder="Ex: TAL-2026-8849" style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+                        </div>
+                        <div class="form-group">
+                            <label for="editReqFormNumber">Nº do Impresso Físico Oficial (Opcional / Adiantado)</label>
+                            <input type="text" id="editReqFormNumber" name="formNumber" placeholder="Ex: IMP-092841" style="font-family:'JetBrains Mono', monospace; text-transform:uppercase;">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editReqNotes">Observações do Atendimento / Guiché</label>
+                            <input type="text" id="editReqNotes" name="notes" placeholder="Ex: Documentação conferida e atualizada no balcão.">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeEditCertRequestModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">💾 Salvar Alterações do Pedido</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROCESSAMENTO E EMISSÃO DE PEDIDO DE CERTIDÃO -->
+    <div class="modal-overlay" id="processRequestModalOverlay">
+        <div class="modal-container" style="max-width:650px;">
+            <div class="modal-header">
+                <h3>⚡ Processar & Emitir Certidão Oficial</h3>
+                <button class="modal-close" onclick="app.closeProcessRequestModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="processRequestForm">
+                    <input type="hidden" id="procReqId" name="requestId">
+                    <div style="background:#f8fafc; border:1.5px solid var(--border-gold); padding:16px; border-radius:var(--radius-md); margin-bottom:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="mono" id="procReqCode" style="color:var(--gold-light); font-weight:bold;">PED-2026-0000</span>
+                            <span id="procReqStatusBadge" class="badge badge-warning">⏳ PENDENTE</span>
+                        </div>
+                        <div id="procCitizenDetails" style="font-size:0.9rem; line-height:1.6; color:#0f172a;">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="margin-bottom:16px;">
+                        <div class="form-group">
+                            <label for="procPaymentReceipt">Nº do Talão de Pagamento (DGT / Banco) *</label>
+                            <input type="text" id="procPaymentReceipt" name="paymentReceipt" required placeholder="Ex: TAL-2026-8849" style="font-family:'JetBrains Mono', monospace; font-weight:600; text-transform:uppercase;">
+                            <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:2px;">
+                                Código único do comprovativo de pagamento da taxa de justiça.
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label for="procFormNumber">Nº do Impresso Físico Oficial *</label>
+                            <input type="text" id="procFormNumber" name="formNumber" required placeholder="Ex: IMP-092841" style="font-family:'JetBrains Mono', monospace; font-weight:600; text-transform:uppercase;">
+                            <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:2px;">
+                                Código único pré-impresso constante no processo físico do requerente.
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:16px;">
+                        <label for="procValidityMonths">Validade da Certidão *</label>
+                        <select id="procValidityMonths" name="validityMonths" required>
+                            <option value="1">1 Mês (Excecional)</option>
+                            <option value="3">3 Meses (Standard Legal)</option>
+                            <option value="6">6 Meses (Especial)</option>
+                            <option value="12">12 Meses (Internacional / Visto)</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeProcessRequestModal()">Cancelar</button>
+                        <button type="button" class="btn btn-danger role-requests-only" id="rejectCertBtn" onclick="app.rejectCertRequest()">❌ Indeferir Pedido</button>
+                        <button type="submit" class="btn btn-primary">📜 Emitir & Assinar Certidão Oficial</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO DE CONDENAÇÃO PENAL -->
+    <div class="modal-overlay" id="editRecordModalOverlay">
+        <div class="modal-container" style="max-width:700px;">
+            <div class="modal-header">
+                <h3>⚖️ Editar Condenação Penal / Registo Judicial</h3>
+                <button class="modal-close" onclick="app.closeEditRecordModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editRecordForm">
+                    <input type="hidden" id="editRecCitizenId" name="citizenId">
+                    <input type="hidden" id="editRecRecordId" name="recordId">
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="editRecProcessNumber">Nº do Processo Judicial *</label>
+                            <input type="text" id="editRecProcessNumber" name="processNumber" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editRecCourt">Tribunal Emissor *</label>
+                            <input type="text" id="editRecCourt" name="court" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editRecCrimeType">Tipologia do Crime *</label>
+                            <input type="text" id="editRecCrimeType" name="crimeType" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editRecCategory">Gravidade / Categoria *</label>
+                            <select id="editRecCategory" name="category" required>
+                                <option value="Crimes Contra Pessoas / Integridade">Crimes Contra Pessoas / Integridade</option>
+                                <option value="Crimes Contra o Património">Crimes Contra o Património</option>
+                                <option value="Crimes Rodoviários / Condução">Crimes Rodoviários / Condução</option>
+                                <option value="Crimes Económicos e Financeiros">Crimes Económicos e Financeiros</option>
+                                <option value="Tráfico e Substâncias Ilícitas">Tráfico e Substâncias Ilícitas</option>
+                                <option value="Outras Infrações Penais">Outras Infrações Penais</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editRecSentenceDate">Data da Sentença *</label>
+                            <input type="date" id="editRecSentenceDate" name="sentenceDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editRecStatus">Estado da Pena *</label>
+                            <select id="editRecStatus" name="status" required>
+                                <option value="Em Aberto">Em Aberto (Condenação Ativa)</option>
+                                <option value="Cumpriu">Cumpriu (Pena Extinta / Reabilitado)</option>
+                                <option value="Suspensa">Execução Suspensa</option>
+                                <option value="Prescrita">Pena Prescrita</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editRecPenalty">Pena Aplicada & Medidas Acessórias *</label>
+                            <input type="text" id="editRecPenalty" name="penalty" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editRecExpectedEndDate">Data de Extinção da Pena (Extinção Automática)</label>
+                            <input type="date" id="editRecExpectedEndDate" name="extinctionDate" title="Ao atingir ou ultrapassar esta data, a pena é extinta automaticamente pelo sistema.">
+                            <small style="font-size:0.75rem; color:var(--text-muted); display:block; margin-top:4px;">
+                                ⚡ A pena será extinta e o registo reabilitado automaticamente na verificação desta data.
+                            </small>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="editRecNotes">Observações Judiciais / Detalhes de Cumprimento</label>
+                            <textarea id="editRecNotes" name="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+                        <button type="button" class="btn btn-secondary" onclick="app.closeEditRecordModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">💾 Guardar Alterações da Condenação</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DIÁLOGO DE ALERTA INSTITUCIONAL COM BOTÃO OK -->
+    <div class="modal-overlay" id="alertModalOverlay" style="z-index:999999;">
+        <div class="modal-container" style="max-width:480px; border-radius:12px; box-shadow:0 20px 40px rgba(0,0,0,0.25); border:1.5px solid var(--border-gold); background:#ffffff;">
+            <div class="modal-header" id="alertModalHeader" style="border-bottom:1.5px solid #e2e8f0; padding:16px 20px; display:flex; align-items:center; gap:12px;">
+                <div id="alertModalIcon" style="font-size:1.6rem; line-height:1;">⚠️</div>
+                <h3 id="alertModalTitle" style="font-size:1.15rem; margin:0; font-weight:800; color:#0f172a;">Aviso do Sistema</h3>
+            </div>
+            <div class="modal-body" style="padding:22px 20px 16px 20px;">
+                <div id="alertModalMessage" style="font-size:0.95rem; line-height:1.6; color:#1e293b; font-weight:500; word-break:break-word;">
+                    <!-- Mensagem do alerta injetada via JS -->
+                </div>
+                <div style="margin-top:24px; display:flex; justify-content:flex-end;">
+                    <button type="button" class="btn btn-primary" id="alertModalOkBtn" onclick="app.closeAlertModal()" style="min-width:110px; padding:10px 24px; font-size:0.95rem; font-weight:700; border-radius:6px; box-shadow:0 4px 10px rgba(0,0,0,0.12);">
+                        ✓ OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast & Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="seed-data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

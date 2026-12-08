@@ -1,0 +1,32 @@
+{
+  "name": "registo-criminal-gb",
+  "version": "2.6.0",
+  "description": "Sistema de Registo Criminal da República da Guiné-Bissau (MJDH / DGAJ / DSEJIC) - Pronto para Deploy no Render via GitHub",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "db:init": "node database/init-db.js",
+    "check": "node --check server.js && node --check database/init-db.js && node --check app.js && node --check seed-data.js"
+  },
+  "keywords": [
+    "registo-criminal",
+    "guine-bissau",
+    "mjdh",
+    "render",
+    "postgresql",
+    "express"
+  ],
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "compression": "^1.7.4",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "pg": "^8.13.1"
+  }
+}

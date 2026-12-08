@@ -1,0 +1,37 @@
+# render.yaml - Render Blueprint (Deploy Automático via GitHub)
+# Sistema de Registo Criminal da República da Guiné-Bissau (MJDH / DGAJ / DSEJIC)
+#
+# Como usar:
+# 1. Faça push deste repositório para o GitHub.
+# 2. No painel do Render (https://dashboard.render.com), clique em "New +" -> "Blueprint".
+# 3. Selecione o repositório GitHub. O Render cria automaticamente o Web Service e o PostgreSQL.
+
+services:
+  - type: web
+    name: registo-criminal-gb
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTO_INIT_DB
+        value: "true"
+      - key: DATABASE_SSL
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: registo-criminal-db
+          property: connectionString
+
+databases:
+  - name: registo-criminal-db
+    databaseName: registo_criminal_gb
+    user: registo_criminal_user
+    plan: free
+    region: frankfurt

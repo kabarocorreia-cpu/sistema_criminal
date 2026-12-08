@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  registo-criminal-app:
+    build: .
+    container_name: registo_criminal_ecloud
+    restart: always
+    ports:
+      - "80:80"
+    labels:
+      - "ecloud.service=registo-criminal-gb"
+      - "ecloud.department=ministerio-da-justica"

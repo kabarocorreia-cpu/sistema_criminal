@@ -1,0 +1,12 @@
+node_modules
+.git
+.github
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+README*.md
+DOCUMENTACAO_TECNICA.md
+APRESENTACAO_SISTEMA.md
+render.yaml
